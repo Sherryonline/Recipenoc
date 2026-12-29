@@ -81,6 +81,7 @@ nav svg,.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;
 #cook{height:100%;display:flex;flex-direction:column}
 .chead{display:flex;align-items:center;gap:10px;padding:10px 12px}
 .chead button{width:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.chead .vb{width:auto;display:flex;align-items:center;gap:6px;padding:0 12px;font-weight:600;font-size:14px;background:var(--soft)}
 .chead button[aria-pressed=true]{background:var(--red);color:var(--on)}
 .bar{flex:1;display:flex;gap:4px}.bar i{flex:1;height:6px;border-radius:3px;background:var(--line)}.bar i.on{background:var(--red)}
 #timers{display:flex;gap:8px;overflow-x:auto;padding:0 12px}#timers:not(:empty){padding-bottom:10px}
@@ -899,7 +900,7 @@ ${d.st.length?`<button class="btn" data-cook="${k}">${S.step[k]?'Nấu tiếp t�
 <ul class="ing">${d.ing.map((x,i)=>`<li><label>${icon(x[0])}<span>${x[1]}${x[4]?`<small>${x[4]}${S.serv!==2&&/\d|nửa/.test(x[4])?' (tính cho 2 người)':''}</small>`:''}</span><b>${qty(x)}</b><input type="checkbox" id="i-${k}-${i}" data-chk="${k}|${i}" ${c[i]?'checked':''} aria-label="Đã có ${x[1]}"></label></li>`).join('')}</ul>`:''}${S.serv>2&&['gamex','bope','luclac','tomrim','gathai','gasa','teri','gakem','thitrang','cabo','tom','comchien','raumuong'].includes(k)?'<p class="warn">Trên 2 người thì nấu thành hai lượt. Chảo chật sẽ ra nước và không giòn.</p>':''}
 ${other(k)}<p class="mute">1 muỗng canh là 15 ml, 1 muỗng cà phê là 5 ml. ${d.mine?'':'Công thức nháp, chưa được nấu thử.'}</p></div>`};
 const stepH=(d,s,i)=>`<section class="step" aria-label="Bước ${i+1}">${s.cmp?`<div class="cmp">${s.cmp.map((c,j)=>`<figure class="${j?'no':'yes'}">${scene(c[2]||d.bg,c[1],'sc','62 45 276 310')}<figcaption>${svgI(j?'x':'ok')}<span>${c[0]}</span></figcaption></figure>`).join('')}</div>`:s.a}<div class="pad stack"><h1>${s.h}</h1><p style="font-size:18px;white-space:pre-line">${s.p}</p>${s.m?`<button class="btn alt" data-timer="${i}">${svgI('clock')}Hẹn giờ ${mins(s.m)}</button>`:''}${s.u?`<ul class="use">${s.u.map(u=>`<li>${icon(d.ing[u][0])}${d.ing[u][1].split(' (')[0].split(',')[0]} ${qty(d.ing[u])}</li>`).join('')}</ul>`:''}${s.w?`<p class="warn">${s.w}</p>`:''}</div></section>`;
-const cook=k=>{const d=D[k];return`<div id="cook"><div class="chead"><button data-go="mon-${k}" aria-label="Thoát chế độ nấu">${svgI('x')}</button><div class="bar" role="img" aria-label="Tiến độ">${d.st.map(()=>'<i></i>').join('')}</div><button data-voice ${press(S.voice)} aria-label="Đọc to từng bước">${svgI('voice')}</button></div><p id="vnote" role="status" hidden></p><div id="timers" aria-live="polite"></div><div id="steps" tabindex="0" aria-label="Các bước nấu">${d.st.map((s,i)=>stepH(d,s,i)).join('')}</div><div class="cfoot"><button class="btn alt" data-prev aria-label="Bước trước">${svgI('back')}</button><button class="btn alt" data-help>${svgI('help')}Cứu món</button><button class="btn" data-next></button></div></div>`};
+const cook=k=>{const d=D[k];return`<div id="cook"><div class="chead"><button data-go="mon-${k}" aria-label="Thoát chế độ nấu">${svgI('x')}</button><div class="bar" role="img" aria-label="Tiến độ">${d.st.map(()=>'<i></i>').join('')}</div><button class="vb" data-voice ${press(S.voice)}>${svgI('voice')}Đọc to</button></div><p id="vnote" role="status" hidden></p><div id="timers" aria-live="polite"></div><div id="steps" tabindex="0" aria-label="Các bước nấu">${d.st.map((s,i)=>stepH(d,s,i)).join('')}</div><div class="cfoot"><button class="btn alt" data-prev aria-label="Bước trước">${svgI('back')}</button><button class="btn alt" data-help>${svgI('help')}Cứu món</button><button class="btn" data-next></button></div></div>`};
 const rescue=()=>{if(!D[S.rd])S.rd='canh';const f=S.rp&&fixOf(S.rd,S.rp);return`<div class="pad stack">${back.startsWith('nau-')?`<button class="btn alt" data-go="${back}">${svgI('back')}Quay lại bước đang nấu</button>`:''}<h1>Món bị sao vậy?</h1><label class="pick" for="rd">Món đang nấu<select id="rd">${Object.entries(D).map(([k,d])=>`<option value="${k}" ${S.rd===k?'selected':''}>${d.n}</option>`).join('')}</select></label><div id="fix" aria-live="polite">${f?`<div class="fix"><h2>${P[S.rp][0]}: làm ngay thế này</h2><ol>${f.map((x,i)=>`<li><b>${i+1}</b><span>${x}</span></li>`).join('')}</ol></div>`:''}</div><div class="prob">${Object.entries(P).map(([k,p])=>`<button data-rp="${k}" ${press(S.rp===k)}>${p[1].startsWith('<svg')?p[1]:scene('#fff',p[1])}${p[0]}</button>`).join('')}</div></div>`};
 const HOLES=(()=>{let o='';const c=(x,y)=>`<circle cx="${x}" cy="${y}" r="7.5"/>`;for(let i=0;i<=10;i++)o+=c(i*20,0)+c(i*20,250);for(let i=1;i<=12;i++)o+=c(0,i*250/12.5)+c(200,i*250/12.5);return o})();
 const tem=(k,ve)=>{const d=D[k],o=S.done[k],ph=!ve&&IMG['d:'+k],i='t'+uid++;return`<svg viewBox="0 0 200 250" role="img" aria-label="Tem ${d.n}"><defs><mask id="${i}"><rect width="200" height="250" fill="#fff"/><g fill="#000">${HOLES}</g></mask><clipPath id="${i}p"><rect x="18" y="18" width="164" height="164"/></clipPath></defs><g mask="url(#${i})"><rect width="200" height="250" fill="#fffdf8"/>${o&&ph?`<image href="${ph}" x="18" y="18" width="164" height="164" preserveAspectRatio="xMidYMid slice"/>`:`<g clip-path="url(#${i}p)"><g transform="translate(18 18) scale(.41)"><rect width="400" height="400" fill="${d.bg}"/>${d.f}</g></g>`}<text x="18" y="211" font-size="${d.c.length>9?15:19}" font-weight="800" fill="#231712">${d.c}</text><text x="18" y="231" font-size="13" font-weight="600" fill="#6d5a51">Nêm Nọc</text></g>${o?`<g transform="rotate(-14 146 192)" fill="none" stroke="#1b2f6b" stroke-width="3" opacity=".85"><circle cx="146" cy="192" r="38"/><circle cx="146" cy="192" r="31" stroke-width="1.5"/><path d="M185 180q9 -6 18 0M185 192q9 -6 18 0M185 204q9 -6 18 0"/><text x="146" y="189" text-anchor="middle" font-size="14" font-weight="800" fill="#1b2f6b" stroke="none">${o.at.split('/').slice(0,2).join('/')}</text><text x="146" y="206" text-anchor="middle" font-size="14" font-weight="800" fill="#1b2f6b" stroke="none">${o.at.split('/')[2]}</text></g>`:''}</svg>`};
@@ -910,14 +911,24 @@ const fin=k=>{const n=S.note[k];return`<div class="pad stack" style="text-align:
 const cur=()=>{const s=$('#steps');return s?Math.round(s.scrollLeft/s.clientWidth):0};
 const mark=(k,i,speak)=>{S.step[k]=i;save();document.querySelectorAll('.bar i').forEach((b,j)=>b.classList.toggle('on',j<=i));$('[data-next]').textContent=i===D[k].st.length-1?'Nấu xong!':'Bước '+(i+2);$('[data-prev]').disabled=!i;$('[data-prev]').style.opacity=i?1:.35;document.querySelectorAll('.step').forEach((s,j)=>s.inert=j!==i);if(speak)say(D[k].st[i])};
 /* không có giọng Việt thì im, đừng để giọng nước khác đọc tiếng Việt */
-const synth=window.speechSynthesis;let sayN=0;
-const viVoice=()=>{const l=(synth?synth.getVoices():[]).filter(v=>/^vi([-_]|$)/i.test(v.lang));return l.find(v=>/natural|online|neural/i.test(v.name))||l.find(v=>/google|enhanced|premium/i.test(v.name))||l[0]};
-const hush=()=>{sayN++;if(synth)synth.cancel()};
+const synth=window.speechSynthesis;let sayN=0,utt=null,heard=false,primed=false;
+const viVoice=()=>{const l=(synth?synth.getVoices():[]).filter(v=>/^vie?([-_]|$)/i.test(v.lang));return l.find(v=>/natural|online|neural/i.test(v.name))||l.find(v=>/google|enhanced|premium/i.test(v.name))||l[0]};
+const hush=()=>{sayN++;heard=false;if(synth&&(synth.speaking||synth.pending))synth.cancel()};
+/* iPhone chỉ cho phát tiếng nếu lần đọc đầu nằm ngay trong cú bấm, nên đọc một câu trống trước */
+const prime=()=>{if(primed||!synth||!S.voice)return;primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch(e){}};
 const vnote=t=>{const e=$('#vnote');if(e){e.textContent=t;e.hidden=!t}};
+const noVoice=()=>{const a=navigator.userAgent;if(!synth)return'Trình duyệt này không đọc to được. Bạn mở trang bằng Safari hoặc Chrome nhé.';
+ if(/iPhone|iPad/.test(a)||(/Mac/.test(a)&&navigator.maxTouchPoints>1))return'Máy chưa có giọng đọc tiếng Việt. Bạn vào Cài đặt, tìm chữ “Giọng nói”, tải giọng Tiếng Việt rồi mở lại trang.';
+ if(/Android/.test(a))return'Máy chưa có giọng đọc tiếng Việt. Bạn mở trang bằng Chrome, hoặc vào Cài đặt, tìm “chuyển văn bản thành giọng nói” rồi tải tiếng Việt.';
+ return'Trình duyệt này chưa có giọng đọc tiếng Việt. Bạn mở trang bằng Microsoft Edge nhé.'};
+const TAP='Chưa phát được tiếng. Bạn bấm nút Đọc to để nghe bước này.';
 const say=(s,n)=>{if(!S.voice)return;if(n===undefined){hush();n=sayN;vnote('')}else if(n!==sayN)return;
  const v=viVoice();if(!v){const t0=say.t0=say.n===n?say.t0:Date.now();say.n=n;if(synth&&Date.now()-t0<2500)return void setTimeout(()=>say(s,n),250);
-  S.voice=false;save();const b=$('[data-voice]');if(b)b.setAttribute('aria-pressed',false);vnote('Trình duyệt này chưa có giọng đọc tiếng Việt nên app không đọc được. Trên máy tính, bạn thử mở bằng Microsoft Edge.');return}
- try{const u=new SpeechSynthesisUtterance(s.h+'. '+(s.raw||s.p));u.lang=v.lang.replace('_','-');u.voice=v;u.rate=.95;synth.speak(u)}catch(e){}};
+  S.voice=false;save();const b=$('[data-voice]');if(b)b.setAttribute('aria-pressed',false);vnote(noVoice());return}
+ try{const u=utt=new SpeechSynthesisUtterance(s.h+'. '+(s.raw||s.p));u.lang='vi-VN';u.voice=v;u.rate=.95;
+  u.onstart=()=>{if(n===sayN){heard=true;if($('#vnote')&&$('#vnote').textContent===TAP)vnote('')}};
+  u.onerror=e=>{if(n===sayN&&!/cancel|interrupt/.test(e.error)){heard=false;vnote(TAP)}};
+  synth.speak(u);setTimeout(()=>{if(n===sayN&&!heard&&S.voice)vnote(TAP)},3000)}catch(e){vnote(TAP)}};
 const slide=(i,smooth=true)=>{const s=$('#steps');s.scrollTo({left:i*s.clientWidth,behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'})};
 const page=h=>{const m=h.split('-');return h==='hom-nay'?home():h==='cuu-mon'?rescue():h==='so-tem'?pass():h==='cua-toi'?mineP():m[0]==='them'||m[0]==='sua'?form():m[0]==='khoe'?khoe(m[1]):m[0]==='mon'?detail(m[1]):m[0]==='nau'?cook(m[1]):fin(m[1])};
 const show=()=>{
@@ -966,10 +977,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if('reset'in d){Object.assign(S,{style:'',vung:'',main:'',time:60,taste:''});save();redraw('#kq h2')}
  else if('see'in d){$('#kq').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});$('#kq h2').focus({preventScroll:true})}
  else if(d.serv){S.serv=Math.min(6,Math.max(1,S.serv+ +d.serv));save();redraw(`[data-serv="${d.serv}"]`)}
- else if(d.cook){go('nau-'+d.cook)}
- else if('voice'in d){S.voice=!S.voice;save();b.setAttribute('aria-pressed',S.voice);if(S.voice)say(D[k].st[cur()]);else{hush();vnote('')}}
- else if('prev'in d)slide(cur()-1);
- else if('next'in d){const i=cur();if(i<D[k].st.length-1)slide(i+1);else{S.done[k]={at:today()};S.step[k]=0;S.check[k]={};timers=[];save();go('xong-'+k)}}
+ else if(d.cook){prime();go('nau-'+d.cook)}
+ else if('voice'in d){if(!(S.voice&&!heard))S.voice=!S.voice;save();b.setAttribute('aria-pressed',S.voice);if(S.voice){primed=true;say(D[k].st[cur()]);if(viVoice())vnote('Đang đọc. Nếu không nghe thấy, bạn tăng âm lượng và tắt chế độ im lặng của máy.')}else{hush();vnote('')}}
+ else if('prev'in d)prime(),slide(cur()-1);
+ else if('next'in d){prime();const i=cur();if(i<D[k].st.length-1)slide(i+1);else{S.done[k]={at:today()};S.step[k]=0;S.check[k]={};timers=[];save();go('xong-'+k)}}
  else if('help'in d){S.rd=k;S.rp='';go('cuu-mon')}
  else if(d.timer){const s=D[k].st[+d.timer];try{ac=ac||new AudioContext();ac.resume()}catch(e){}timers=timers.filter(t=>t.n!==s.tn);timers.push({n:s.tn,end:Date.now()+s.m*6e4});tick()}
  else if(d.kill){timers.splice(+d.kill,1);tick()}
